@@ -1,0 +1,9 @@
+__pycache__/
+*.py[cod]
+.env
+.venv/
+resume_analyzer.db
+server.out.log
+server.err.log
+streamlit.out.log
+streamlit.err.log

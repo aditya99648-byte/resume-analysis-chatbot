@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI Resume Analyzer Dashboard</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <aside class="sidebar">
+        <div class="brand-block">
+          <p class="eyebrow">AI Resume Analyzer</p>
+          <h1>Resume fit, skill gaps, and interview prep in one dashboard.</h1>
+        </div>
+
+        <label class="upload-box" for="resumeFile">
+          <input id="resumeFile" type="file" accept=".txt,.md,.pdf,.doc,.docx" />
+          <span class="upload-mark">+</span>
+          <span>
+            <strong>Upload resume</strong>
+            <small>Readable PDF, TXT, or MD. Paste DOCX text below.</small>
+          </span>
+        </label>
+
+        <label class="field-label" for="candidateName">Candidate name</label>
+        <input id="candidateName" type="text" placeholder="Example: Aditya Sharma" />
+
+        <label class="field-label" for="targetRole">Target role</label>
+        <input id="targetRole" type="text" placeholder="Example: Data Analyst, AI Engineer" />
+
+        <label class="field-label" for="jobDescription">Job description</label>
+        <textarea id="jobDescription" class="short-area" placeholder="Paste the job description here..."></textarea>
+
+        <label class="api-toggle">
+          <input id="useApi" type="checkbox" />
+          <span>Use AI API through local Node server</span>
+        </label>
+
+        <label class="field-label" for="apiProvider">AI provider</label>
+        <select id="apiProvider">
+          <option value="gemini">Gemini</option>
+          <option value="openai">OpenAI</option>
+        </select>
+
+        <label class="field-label" for="resumeText">Resume content</label>
+        <textarea id="resumeText" placeholder="Paste your resume text here..."></textarea>
+
+        <div class="actions">
+          <button id="analyzeBtn" type="button">Analyze Resume</button>
+          <button id="sampleBtn" class="ghost" type="button">Use Sample</button>
+          <button id="clearBtn" class="ghost" type="button">Clear</button>
+        </div>
+
+        <a class="streamlit-link" href="http://localhost:8501" target="_blank" rel="noreferrer">Open SQL Streamlit Dashboard</a>
+      </aside>
+
+      <section class="dashboard">
+        <div class="topbar">
+          <div>
+            <p class="eyebrow">Live dashboard</p>
+            <h2 id="dashboardTitle">No analysis yet</h2>
+          </div>
+          <span class="status-pill" id="statusPill">Waiting for resume</span>
+        </div>
+
+        <section class="metrics-grid" aria-live="polite">
+          <article class="metric-card">
+            <span>Resume score</span>
+            <strong id="scoreValue">--</strong>
+          </article>
+          <article class="metric-card">
+            <span>Matched skills</span>
+            <strong id="matchedValue">0</strong>
+          </article>
+          <article class="metric-card">
+            <span>Missing skills</span>
+            <strong id="missingValue">0</strong>
+          </article>
+          <article class="metric-card">
+            <span>Questions</span>
+            <strong id="questionsValue">0</strong>
+          </article>
+        </section>
+
+        <section class="hero-grid">
+          <article class="panel score-panel">
+            <div>
+              <h3>Overall fit</h3>
+              <p id="summaryText">Add a resume and job description to calculate fit.</p>
+            </div>
+            <canvas id="scoreCanvas" width="220" height="220" aria-label="Resume score chart"></canvas>
+          </article>
+
+          <article class="panel chart-panel">
+            <h3>Skill coverage</h3>
+            <div id="coverageBars" class="coverage-bars"></div>
+          </article>
+        </section>
+
+        <nav class="tab-row" aria-label="Dashboard sections">
+          <button class="tab-btn active" data-tab="overview" type="button">Overview</button>
+          <button class="tab-btn" data-tab="skills" type="button">Skills</button>
+          <button class="tab-btn" data-tab="learning" type="button">Learning</button>
+          <button class="tab-btn" data-tab="interview" type="button">Interview</button>
+          <button class="tab-btn" data-tab="history" type="button">History</button>
+        </nav>
+
+        <section class="tab-panel active" id="overviewTab">
+          <article class="panel">
+            <h3>Strengths</h3>
+            <ul id="strengthsList" class="insight-list"></ul>
+          </article>
+          <article class="panel">
+            <h3>Improvements</h3>
+            <ul id="improvementsList" class="insight-list"></ul>
+          </article>
+        </section>
+
+        <section class="tab-panel" id="skillsTab">
+          <article class="panel wide">
+            <h3>Job match matrix</h3>
+            <div id="skillMatrix" class="skill-matrix"></div>
+          </article>
+          <article class="panel">
+            <h3>Detected technical skills</h3>
+            <ul id="technicalList" class="tag-list"></ul>
+          </article>
+          <article class="panel">
+            <h3>Detected soft skills</h3>
+            <ul id="softList" class="tag-list"></ul>
+          </article>
+        </section>
+
+        <section class="tab-panel" id="learningTab">
+          <article class="panel wide">
+            <h3>Learning resources</h3>
+            <div id="coursesList" class="course-grid"></div>
+          </article>
+          <article class="panel wide">
+            <h3>Resume rewrite plan</h3>
+            <ul id="rewriteList" class="insight-list"></ul>
+          </article>
+        </section>
+
+        <section class="tab-panel" id="interviewTab">
+          <article class="panel wide">
+            <h3>Generated interview questions</h3>
+            <ol id="questionsList" class="question-list"></ol>
+          </article>
+        </section>
+
+        <section class="tab-panel" id="historyTab">
+          <article class="panel wide">
+            <div class="panel-head">
+              <h3>Recent analyses</h3>
+              <button id="clearHistoryBtn" class="ghost small" type="button">Clear History</button>
+            </div>
+            <div id="historyList" class="history-list"></div>
+          </article>
+        </section>
+      </section>
+    </main>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script src="script.js"></script>
+  </body>
+</html>
